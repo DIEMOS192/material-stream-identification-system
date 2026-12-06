@@ -1,10 +1,11 @@
-import cv2
 import os
 import sys
 from collections import deque
 from pathlib import Path
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+import cv2
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from inference import SVMFrameClassifier
 
 
@@ -19,7 +20,9 @@ class TemporalSmoother:
         self.stable_rejected: bool = True
         self.stable_confidence: float = 0.0
 
-    def update(self, label: str | None, rejected: bool, confidence: float) -> tuple[str | None, bool, float]:
+    def update(
+        self, label: str | None, rejected: bool, confidence: float
+    ) -> tuple[str | None, bool, float]:
         """Add new prediction, return stabilized (label, rejected, confidence)."""
         self.history.append((label, rejected, confidence))
 
@@ -70,9 +73,7 @@ class TemporalSmoother:
 
 def main():
     base_dir = Path(__file__).resolve().parents[1] / "models"
-    classifier = SVMFrameClassifier.from_model_directory(
-        base_dir / "saved_models"
-    )
+    classifier = SVMFrameClassifier.from_model_directory(base_dir / "saved_models")
 
     # Temporal smoothing: 7-frame window, 60% consensus required
     smoother = TemporalSmoother(window_size=7, min_consensus=0.6)
@@ -111,7 +112,7 @@ def main():
 
         cv2.imshow("Material Stream Identification - Press 'q' to quit", frame)
         key = cv2.waitKey(1)
-        if key & 0xFF == ord('q'):
+        if key & 0xFF == ord("q"):
             break
 
     cam.release()

@@ -1,9 +1,21 @@
 .env/
+.env
+.env.*
+!.env.example
 .venv/
 __pycache__/
 *.pyc
 .idea/
 .vscode/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/
 
 # Data files
 *.npy
@@ -11,6 +23,7 @@ __pycache__/
 results/my_notes.md
 # augmented images
 data/augmented/
+data/raw/
 
 data/cache/
 

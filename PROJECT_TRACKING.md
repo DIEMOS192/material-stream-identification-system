@@ -43,13 +43,14 @@ Update it after each completed step and commit it with the related work.
 
 ### Environment discovery
 
-- No project-local virtual environment or Conda environment exists.
-- Python 3.14 is usable and currently has these relevant packages:
-  `opencv-python 4.11.0.86`, `scikit-image 0.25.2`, `numpy 2.3.5`,
-  `scikit-learn 1.8.0`, and `joblib 1.5.2`.
-- Python 3.12 lacks OpenCV; use `py -3.14` for current benchmark work.
-- Do not create a new environment solely for the baseline. Later, pin the
-  verified versions in project metadata for reproducibility.
+- The current supported runtime is Python 3.12, installed in the local
+  `.venv/` environment. Install runtime and development dependencies with
+  `python -m pip install -e ".[dev]"`.
+- The pinned project dependencies install from wheels under Python 3.12. A
+  clean Python 3.14 environment could not build the pinned `scikit-image`
+  dependency, so 3.14 is not currently a supported runtime.
+- The historical benchmark measurements below were captured under Python 3.14;
+  their recorded environment remains part of the reproducibility artifacts.
 
 ### Baseline benchmark
 
@@ -79,7 +80,7 @@ Update it after each completed step and commit it with the related work.
   report figures are not directly comparable because their TA evaluation split
   was never committed or documented.
 - Candidate re-run command:
-  `py -3.14 benchmarks/benchmark.py --profile --output benchmarks/results/<candidate>.json`
+  `py -3.12 benchmarks/benchmark.py --profile --output benchmarks/results/<candidate>.json`
 - The `--profile` switch writes an ignored `.prof` file. The versioned JSON and
   CSV files are the durable benchmark record.
 
@@ -126,8 +127,8 @@ the per-image labels in the baseline oracle and re-run the benchmark.
 - The integration test replays every image in the frozen 600-image manifest
   through the v1 webcam decision path and compares it with the saved oracle.
 - Verification command run successfully:
-  `py -3.14 -m unittest discover -s tests -v`.
-  Result: 4 tests passed in 7.720 seconds, including all 600 output checks.
+  `py -3.12 -m pytest tests/ -v`.
+  Result: 4 tests passed, including all 600 output checks.
 - The tests use `unittest` so they can run without installing extra global
   tools; pytest will collect the same tests once it is added to the pinned
   development dependencies and CI environment.
@@ -178,6 +179,6 @@ the per-image labels in the baseline oracle and re-run the benchmark.
 1. Run `git branch --show-current` and confirm `v2-refactor`.
 2. Review `git status --short` before staging anything; the pre-existing dirty
    changes are intentional user state until explicitly resolved.
-3. Run `py -3.14 benchmarks/benchmark.py --profile --output
+3. Run `py -3.12 benchmarks/benchmark.py --profile --output
    benchmarks/results/<candidate>.json` before changing pipeline behavior.
 4. Read this file and the latest commit before starting the next task.

@@ -1,7 +1,1 @@
-numpy
-opencv-python
-scikit-learn
-joblib
-matplotlib
-scikit-image
-openpyxl
+-e .

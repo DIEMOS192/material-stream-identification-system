@@ -41,7 +41,7 @@ class SVMFrameClassifier:
         self._feature_extractor = FeatureExtractor()
 
     @classmethod
-    def from_model_directory(cls, model_directory: Path) -> "SVMFrameClassifier":
+    def from_model_directory(cls, model_directory: Path) -> SVMFrameClassifier:
         """Create a classifier from the v1 serialized SVM artifacts."""
 
         scaler = joblib.load(model_directory / "svm_scaler.joblib")

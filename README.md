@@ -41,38 +41,61 @@ tests/
 
 ## Quick Start
 
-### Requirements
-- Python 3.14 (OpenCV not available on 3.12 in this environment)
-- Dependencies: `pip install -r requirements.txt`
+### Setup
+
+Python 3.12 is the supported version. From the repository root, create a
+virtual environment and install the project with its pinned development tools.
+
+#### Windows (PowerShell)
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+```
+
+#### macOS / Linux
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+```
+
+The local image dataset is not included in the repository. The webcam demo
+uses the saved model artifacts; training and the full benchmark require the
+dataset layout described below.
 
 ### Live Webcam Demo
 ```bash
-py -3.14 src/app/app.py
+python src/app/app.py
 # Press 'q' to quit
 ```
 
 ### Run Tests
 ```bash
 # Unit + integration parity tests
-py -3.14 -m pytest tests/ -v
+python -m pytest tests/ -v
 
 # Or with unittest
-py -3.14 -m unittest discover -s tests -v
+python -m unittest discover -s tests -v
 ```
 
 ### Performance Benchmark
 ```bash
 # 600 held-out images (100/class), deterministic manifest
-py -3.14 benchmarks/benchmark.py --profile --output benchmarks/results/candidate.json
+python benchmarks/benchmark.py --profile --output benchmarks/results/candidate.json
 ```
 
 ### Reproducible Training
 ```bash
 # Extract features + train SVM with rejection
-py -3.14 scripts/train_svm.py
+python scripts/train_svm.py
 
 # Extract features + train KNN with rejection
-py -3.14 scripts/train_knn.py
+python scripts/train_knn.py
 ```
 
 ## Benchmark Results
@@ -85,7 +108,7 @@ py -3.14 scripts/train_knn.py
 | **Mean Latency** | 10.40 ms | **9.59 ms** | **-7.8%** |
 | **p95 Latency** | 15.42 ms | **11.52 ms** | **-25.3%** |
 
-*Same-machine runs on Windows 11, Python 3.14, 600 held-out images (excludes v1 training data). Image decoding excluded from timing.*
+*Historical same-machine runs on Windows 11, Python 3.14, 600 held-out images (excludes v1 training data). Image decoding excluded from timing; the currently supported runtime is Python 3.12.*
 
 ### Key v2 Improvements
 - **Modular inference**: Clean `SVMFrameClassifier` with typed `MaterialPrediction` results

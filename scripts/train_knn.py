@@ -1,41 +1,42 @@
-#!/usr/bin/env py -3.14
+#!/usr/bin/env py -3.12
 """Reproducible KNN training script.
 
 Trains KNN with Manhattan distance and rejection mechanism using the canonical dataset/
 and saves artifacts to src/models/saved_models/.
 
 Usage:
-    py -3.14 scripts/train_knn.py
+    py -3.12 scripts/train_knn.py
 
 Environment:
-    Python 3.14 with pinned dependencies from pyproject.toml
+    Python 3.12 with dependencies from pyproject.toml
     Random seeds fixed to 42 for reproducibility.
 """
 
 from __future__ import annotations
 
 import datetime
-import os
 import random
 import sys
 from pathlib import Path
 
 import joblib as jl
 import numpy as np
+from sklearn.metrics import accuracy_score, confusion_matrix
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import Normalizer
 from sklearn.neighbors import KNeighborsClassifier
-from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from sklearn.preprocessing import Normalizer
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_ROOT = REPO_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
-from preprocessing.feature_extraction import FeatureExtractor
+from preprocessing.feature_extraction import FeatureExtractor  # noqa: E402
 
 
-def extract_features_from_dataset(dataset_root: Path) -> tuple[np.ndarray, np.ndarray, dict[str, int]]:
+def extract_features_from_dataset(
+    dataset_root: Path,
+) -> tuple[np.ndarray, np.ndarray, dict[str, int]]:
     """Extract HSV histogram + HOG features from dataset/ images.
 
     Returns:
@@ -227,12 +228,18 @@ def main() -> None:
             f.write(f"Rejection Threshold (mean manhattan distance): {best_threshold:.4f}\n")
 
         with open(accuracy_file, "a") as f:
-            f.write(f"{datetime.datetime.now()},{k},{overall_accuracy:.4f},{rejection_rate:.4f},{kept_accuracy:.4f},{best_threshold:.4f}\n")
+            f.write(
+                f"{datetime.datetime.now()},{k},{overall_accuracy:.4f},{rejection_rate:.4f},{kept_accuracy:.4f},{best_threshold:.4f}\n"
+            )
 
         with open(logs_file, "a") as log_file:
-            log_file.write(f"K={k}: Acc={overall_accuracy:.4f}, Reject={rejection_rate:.2%}, Kept_Acc={kept_accuracy:.4f}, Threshold={best_threshold:.4f}\n")
+            log_file.write(
+                f"K={k}: Acc={overall_accuracy:.4f}, Reject={rejection_rate:.2%}, Kept_Acc={kept_accuracy:.4f}, Threshold={best_threshold:.4f}\n"
+            )
 
-        print(f"K={k}: Acc={overall_accuracy:.4f}, Reject={rejection_rate:.2%}, Kept_Acc={kept_accuracy:.4f}, Threshold={best_threshold:.4f}")
+        print(
+            f"K={k}: Acc={overall_accuracy:.4f}, Reject={rejection_rate:.2%}, Kept_Acc={kept_accuracy:.4f}, Threshold={best_threshold:.4f}"
+        )
 
         if overall_accuracy > best_accuracy:
             best_k = k
@@ -240,11 +247,14 @@ def main() -> None:
 
     print(f"\nBest K: {best_k} with Accuracy: {best_accuracy:.4f}")
     with open(logs_file, "a") as log_file:
-        log_file.write(f"{datetime.datetime.now()} - Best K={best_k}, Accuracy={best_accuracy:.4f}\n")
+        log_file.write(
+            f"{datetime.datetime.now()} - Best K={best_k}, Accuracy={best_accuracy:.4f}\n"
+        )
 
     print("Training complete.")
 
 
 if __name__ == "__main__":
     import cv2  # lazy import for script startup speed
+
     main()

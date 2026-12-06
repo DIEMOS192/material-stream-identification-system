@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import csv
 import sys
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 import cv2
-
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = REPOSITORY_ROOT / "src"
@@ -17,9 +16,10 @@ if str(SOURCE_ROOT) not in sys.path:
 
 from inference import SVMFrameClassifier  # noqa: E402
 
-
 MANIFEST_PATH = REPOSITORY_ROOT / "benchmarks" / "fixtures" / "v1_eval_manifest.csv"
 ORACLE_PATH = REPOSITORY_ROOT / "benchmarks" / "results" / "v1_baseline_predictions.csv"
+
+
 @unittest.skipUnless(
     MANIFEST_PATH.exists() and ORACLE_PATH.exists() and (REPOSITORY_ROOT / "dataset").is_dir(),
     "requires the local dataset plus versioned benchmark artifacts",

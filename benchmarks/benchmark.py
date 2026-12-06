@@ -7,7 +7,7 @@ performed before timing; FPS and latency therefore describe in-memory frame
 processing, matching webcam inference rather than disk throughput.
 
 Run from the repository root:
-    py -3.14 benchmarks/benchmark.py --profile
+    py -3.12 benchmarks/benchmark.py --profile
 """
 
 from __future__ import annotations
@@ -28,9 +28,8 @@ from typing import Any
 import cv2
 import joblib
 import numpy as np
-import sklearn
 import skimage
-
+import sklearn
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = REPOSITORY_ROOT / "src"
@@ -38,7 +37,6 @@ if str(SOURCE_ROOT) not in sys.path:
     sys.path.insert(0, str(SOURCE_ROOT))
 
 from preprocessing.feature_extraction import FeatureExtractor  # noqa: E402
-
 
 BASELINE_TAG = "v1.0-before-enhancement"
 CLASSES = ("cardboard", "glass", "metal", "paper", "plastic", "trash")
@@ -197,7 +195,9 @@ def run_benchmark(manifest: list[dict[str, str]]) -> tuple[dict[str, Any], list[
 
     for row, frame in frames:
         frame_start = time.perf_counter_ns()
-        result = predict_frame(frame, extractor, scaler, normalizer, model, threshold, inverse_label_map)
+        result = predict_frame(
+            frame, extractor, scaler, normalizer, model, threshold, inverse_label_map
+        )
         elapsed_ms = (time.perf_counter_ns() - frame_start) / 1_000_000
         predictions.append({**row, "prediction": result.label})
         preprocess_ms.append(result.preprocess_ms)
@@ -250,7 +250,11 @@ def write_results(metrics: dict[str, Any], predictions: list[dict[str, str]], ou
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=REPOSITORY_ROOT / "dataset")
-    parser.add_argument("--manifest", type=Path, default=REPOSITORY_ROOT / "benchmarks" / "fixtures" / "v1_eval_manifest.csv")
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        default=REPOSITORY_ROOT / "benchmarks" / "fixtures" / "v1_eval_manifest.csv",
+    )
     parser.add_argument("--output", type=Path, default=BASELINE_RESULTS_PATH)
     parser.add_argument("--samples-per-class", type=int, default=100)
     parser.add_argument("--seed", type=int, default=42)
@@ -260,13 +264,19 @@ def parse_arguments() -> argparse.Namespace:
         action="store_true",
         help="Allow replacement of the committed v1 baseline metrics file.",
     )
-    parser.add_argument("--profile", action="store_true", help="Save cProfile data next to the results JSON.")
+    parser.add_argument(
+        "--profile", action="store_true", help="Save cProfile data next to the results JSON."
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     arguments = parse_arguments()
-    if arguments.output == BASELINE_RESULTS_PATH and arguments.output.exists() and not arguments.overwrite_baseline:
+    if (
+        arguments.output == BASELINE_RESULTS_PATH
+        and arguments.output.exists()
+        and not arguments.overwrite_baseline
+    ):
         raise SystemExit(
             "Refusing to overwrite the committed v1 baseline. "
             "Use --output benchmarks/results/<candidate>.json for a new run, "

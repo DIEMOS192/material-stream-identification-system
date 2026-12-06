@@ -1,41 +1,42 @@
-#!/usr/bin/env py -3.14
+#!/usr/bin/env py -3.12
 """Reproducible SVM training script.
 
 Trains the RBF SVM with rejection mechanism using the canonical dataset/
 and saves artifacts to src/models/saved_models/.
 
 Usage:
-    py -3.14 scripts/train_svm.py
+    py -3.12 scripts/train_svm.py
 
 Environment:
-    Python 3.14 with pinned dependencies from pyproject.toml
+    Python 3.12 with dependencies from pyproject.toml
     Random seeds fixed to 42 for reproducibility.
 """
 
 from __future__ import annotations
 
 import datetime
-import os
 import random
 import sys
 from pathlib import Path
 
 import joblib as jl
 import numpy as np
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import Normalizer, StandardScaler
 from sklearn.svm import SVC
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_ROOT = REPO_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
-from preprocessing.feature_extraction import FeatureExtractor
+from preprocessing.feature_extraction import FeatureExtractor  # noqa: E402
 
 
-def extract_features_from_dataset(dataset_root: Path) -> tuple[np.ndarray, np.ndarray, dict[str, int]]:
+def extract_features_from_dataset(
+    dataset_root: Path,
+) -> tuple[np.ndarray, np.ndarray, dict[str, int]]:
     """Extract HSV histogram + HOG features from dataset/ images.
 
     Returns:
@@ -137,7 +138,6 @@ def main() -> None:
     val_decision_values = svm_model.decision_function(X_val)
     val_max_decisions = np.max(val_decision_values, axis=1)
 
-    thresholds = np.percentile(val_max_decisions, [10, 15, 20, 25, 30, 35, 40, 45])
     best_threshold = None
     best_score = -1.0
 
@@ -162,8 +162,10 @@ def main() -> None:
         else:
             score = kept_acc * (1 - rejection_rate * 0.5)
 
-        print(f"Percentile {thresh_pct:2d} | Threshold: {threshold:7.4f} | "
-              f"Rejection: {rejection_rate*100:5.2f}% | Kept Acc: {kept_acc:.4f} | Score: {score:.4f}")
+        print(
+            f"Percentile {thresh_pct:2d} | Threshold: {threshold:7.4f} | "
+            f"Rejection: {rejection_rate*100:5.2f}% | Kept Acc: {kept_acc:.4f} | Score: {score:.4f}"
+        )
 
         if score > best_score:
             best_score = score
@@ -187,7 +189,9 @@ def main() -> None:
         y_test_kept = y_test[is_kept]
         y_pred_kept = svm_model.predict(X_test[is_kept])
         kept_accuracy = accuracy_score(y_test_kept, y_pred_kept)
-        class_report = classification_report(y_test_kept, y_pred_kept, target_names=list(label_map.keys()))
+        class_report = classification_report(
+            y_test_kept, y_pred_kept, target_names=list(label_map.keys())
+        )
         conf_matrix = confusion_matrix(y_test_kept, y_pred_kept)
     else:
         kept_accuracy = 0.0
@@ -197,7 +201,7 @@ def main() -> None:
     rejection_rate = np.mean(is_rejected)
 
     print(f"\n{'='*60}")
-    print(f"SVM with Rejection Mechanism (RBF kernel, C=10.0)")
+    print("SVM with Rejection Mechanism (RBF kernel, C=10.0)")
     print(f"{'='*60}")
     print(f"Train: {len(X_train)}, Val: {len(X_val)}, Test: {len(X_test)}")
     print(f"Overall Accuracy:  {overall_accuracy:.4f} (rejected counted as wrong)")
@@ -207,7 +211,6 @@ def main() -> None:
     print(f"{'='*60}\n")
 
     # Save model artifacts
-    inverse_label_map = {v: k for k, v in label_map.items()}
     jl.dump(svm_model, saved_models_dir / "svm_model.joblib")
     jl.dump(scaler, saved_models_dir / "svm_scaler.joblib")
     jl.dump(norm, saved_models_dir / "svm_normalizer.joblib")
@@ -242,7 +245,9 @@ def main() -> None:
             acc_file.write("Timestamp,Overall_Acc,Rejection_Rate,Kept_Acc,Threshold\n")
 
     with open(accuracy_file, "a") as acc_file:
-        acc_file.write(f"{timestamp},{overall_accuracy:.4f},{rejection_rate:.4f},{kept_accuracy:.4f},{best_threshold:.4f}\n")
+        acc_file.write(
+            f"{timestamp},{overall_accuracy:.4f},{rejection_rate:.4f},{kept_accuracy:.4f},{best_threshold:.4f}\n"
+        )
 
     with open(confusion_folder / "svm_rejection_confusion_matrix.txt", "w") as cm_file:
         cm_file.write("Confusion Matrix (Kept Samples Only):\n")
@@ -257,4 +262,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     import cv2  # lazy import for script startup speed
+
     main()

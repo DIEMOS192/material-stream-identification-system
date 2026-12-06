@@ -29,7 +29,7 @@ on its recorded raw training images.
 Run the baseline benchmark with:
 
 ```powershell
-py -3.14 benchmarks/benchmark.py --profile --output benchmarks/results/candidate.json
+py -3.12 benchmarks/benchmark.py --profile --output benchmarks/results/candidate.json
 ```
 
 The benchmark validates that all manifest paths are readable before measuring
