@@ -16,26 +16,34 @@ dataset/
 The v2 baseline expects the six directory names above as the class labels.
 `dataset/` is ignored by Git so that image data is not accidentally committed.
 
-## Benchmark split
+## Training and benchmark split
 
-The versioned benchmark manifest is
-`benchmarks/fixtures/v1_eval_manifest.csv`. It contains a deterministic,
-balanced 600-image evaluation subset: 100 images for each class. The benchmark
-creates it by excluding every path present in
-`v1.0-before-enhancement:data/raw`, then sampling with seed `42` from the
-remaining local images. This prevents the v1 saved model from being evaluated
-on its recorded raw training images.
+The training scripts group files by canonical source ID before splitting. A
+filename such as `aug0_item-123.jpg` is assigned to the source ID
+`item-123`; all variants remain in one split. Training may use variants, while
+validation and test evaluation use readable original images only. Groups
+without a readable original are excluded and reported.
 
-Run the baseline benchmark with:
+Train a candidate and benchmark the production inference pipeline with:
 
 ```powershell
-py -3.12 benchmarks/benchmark.py --profile --output benchmarks/results/candidate.json
+py -3.12 scripts/train_svm.py --output-dir src/models/candidates/svm-run-1
+py -3.12 benchmarks/benchmark.py --model-dir src/models/candidates/svm-run-1 --output benchmarks/results/svm-run-1.json
 ```
 
-The benchmark validates that all manifest paths are readable before measuring
-the in-memory frame pipeline. It does not measure disk decoding as webcam
-latency. The committed v1 result cannot be overwritten accidentally; pass an
-explicit candidate output path for later runs.
+The benchmark runs the trained `SVMFrameClassifier` against source-group-held-
+out originals. It records grouped accuracy, rejection rate, latency, FPS, and
+environment details. Image decoding is excluded from timing. Output paths must
+be new unless `--overwrite` is explicitly supplied; the frozen v1 results
+cannot be overwritten.
+
+The old 600-image manifest is retained only for reproducing historical v1
+predictions. All of its images are augmented variants of v1 training sources,
+so its 64.83% result is contaminated and is not an independent test score.
+The local corpus itself overlaps v1 training data; a grouped score on it is a
+retraining holdout, not an independent evaluation of the existing v1 model.
+The dataset is not distributed with this repository, so no replacement score
+is versioned here.
 
 ## Provenance and licensing status
 

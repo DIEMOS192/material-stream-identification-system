@@ -12,7 +12,9 @@ from preprocessing.augmentation import choose_random_augmentation
 from preprocessing.feature_extraction import FeatureExtractor
 
 
-def predict(dataFilePath, bestModelPath, add_augmentation: bool = False):
+def predict(
+    dataFilePath: str, bestModelPath: str, add_augmentation: bool = False
+) -> list[tuple[str, str]]:
 
     # model loading
     best_model = jl.load(os.path.join(bestModelPath, "svm_model.joblib"))
@@ -97,7 +99,7 @@ def predict(dataFilePath, bestModelPath, add_augmentation: bool = False):
     return predictions
 
 
-def save_predictions_excel(results, output_path):
+def save_predictions_excel(results: list[tuple[str, str]], output_path: str) -> None:
     wb = Workbook()
     ws = wb.active
     ws.title = "predictions"
@@ -110,7 +112,7 @@ def save_predictions_excel(results, output_path):
     wb.save(output_path)
 
 
-def main(add_augmentation: bool = False):
+def main(add_augmentation: bool = False) -> None:
     script_dir = os.path.dirname(os.path.abspath(__file__))
     dataFilePath = os.path.join(script_dir, "..", "data", "testset-C")
     bestModelPath = os.path.join(script_dir, "models", "saved_models")

@@ -13,7 +13,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from utils import get_full_training_test_data
 
 
-def main():
+def main() -> None:
     cache_dir = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", "..", "data", "cache")
     )

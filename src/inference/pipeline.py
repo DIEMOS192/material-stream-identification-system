@@ -1,4 +1,4 @@
-"""Single-frame inference pipeline for the deployed v1 SVM model."""
+"""Single-frame inference pipeline for the deployed SVM model."""
 
 from __future__ import annotations
 
@@ -18,12 +18,12 @@ class MaterialPrediction:
     """The classification result for one BGR camera frame."""
 
     label: str | None
-    confidence: float
+    decision_score: float
     rejected: bool
 
 
 class SVMFrameClassifier:
-    """Load v1 SVM artifacts once and classify individual camera frames."""
+    """Load SVM artifacts once and classify individual camera frames."""
 
     def __init__(
         self,
@@ -42,7 +42,7 @@ class SVMFrameClassifier:
 
     @classmethod
     def from_model_directory(cls, model_directory: Path) -> SVMFrameClassifier:
-        """Create a classifier from the v1 serialized SVM artifacts."""
+        """Create a classifier from serialized SVM artifacts."""
 
         scaler = joblib.load(model_directory / "svm_scaler.joblib")
         normalizer = joblib.load(model_directory / "svm_normalizer.joblib")
@@ -53,7 +53,7 @@ class SVMFrameClassifier:
         return cls(scaler, normalizer, model, rejection_threshold, inverse_label_map)
 
     def predict(self, frame: np.ndarray) -> MaterialPrediction:
-        """Classify one BGR frame using the v1 feature and rejection semantics."""
+        """Classify one BGR frame using the project's feature and rejection semantics."""
 
         processed = cv2.resize(frame, (64, 64))
         histogram = self._feature_extractor.extract_color_histogram(processed)
@@ -77,14 +77,14 @@ class SVMFrameClassifier:
         scaled_features = self._scaler.transform([feature_vector])
         normalized_features = self._normalizer.transform(scaled_features)
         distances = self._model.decision_function(normalized_features)
-        confidence = float(np.max(distances))
-        rejected = confidence < self._rejection_threshold
+        decision_score = float(np.max(distances))
+        rejected = decision_score < self._rejection_threshold
         if rejected:
-            return MaterialPrediction(label=None, confidence=confidence, rejected=True)
+            return MaterialPrediction(label=None, decision_score=decision_score, rejected=True)
 
-        predicted_id = int(self._model.predict(normalized_features)[0])
+        predicted_id = int(self._model.classes_[np.argmax(distances, axis=1)[0]])
         return MaterialPrediction(
             label=self._inverse_label_map[predicted_id],
-            confidence=confidence,
+            decision_score=decision_score,
             rejected=False,
         )

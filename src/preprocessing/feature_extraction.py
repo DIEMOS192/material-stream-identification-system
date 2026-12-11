@@ -1,13 +1,8 @@
 import os
-from sys import path as sys_path
 
 import cv2
 import numpy as np
-
-sys_path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from skimage.feature import hog
-
-from utils import clear_outdated_train_test_data
 
 
 class FeatureExtractor:
@@ -17,27 +12,29 @@ class FeatureExtractor:
     #     image = cv2.normalize(image, None, 0, 255, cv2.NORM_MINMAX)
     #     return image.flatten()
 
-    def extract_color_histogram(self, image):
+    def extract_color_histogram(self, image: np.ndarray) -> np.ndarray:
         pixel_bins = [14, 12, 12]  # 14*12*12=2016
         image = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
         hist = cv2.calcHist([image], [0, 1, 2], None, pixel_bins, [0, 180, 0, 256, 0, 256])
         hist = cv2.normalize(hist, hist).flatten()
         return hist
 
-    def extract_hog(self, image):
+    def extract_hog(self, image: np.ndarray) -> np.ndarray:
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-        features = hog(
-            gray,
-            pixels_per_cell=(8, 8),
-            cells_per_block=(2, 2),
-            orientations=9,
-            block_norm="L2-Hys",
-            visualize=False,
+        features = np.asarray(
+            hog(
+                gray,
+                pixels_per_cell=(8, 8),
+                cells_per_block=(2, 2),
+                orientations=9,
+                block_norm="L2-Hys",
+                visualize=False,
+            )
         )
         return features
 
 
-def read_folder_images(folder):
+def read_folder_images(folder: str) -> list[np.ndarray]:
     images = []
     for img_name in os.listdir(folder):
         if img_name.endswith(".jpg"):
@@ -48,7 +45,7 @@ def read_folder_images(folder):
     return images
 
 
-def main():
+def main() -> None:
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
     raw_data_folder = os.path.join(root, "data", "raw")
     aug_data_folder = os.path.join(root, "data", "augmented")
@@ -90,7 +87,4 @@ def main():
 
 
 if __name__ == "__main__":
-    # this deletes cached features and previous saved models
-    # so run times could be slower but models will always have fresh data
-    clear_outdated_train_test_data()
     main()

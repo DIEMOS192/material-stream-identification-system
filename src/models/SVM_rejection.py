@@ -14,7 +14,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from utils import get_full_training_test_data
 
 
-def main():
+def main() -> None:
     cache_dir = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", "..", "data", "cache")
     )
@@ -99,12 +99,12 @@ def main():
                 y_val_kept.append(y_val[i])
                 X_val_kept.append(X_val[i])
 
-        y_val_kept = np.array(y_val_kept)
-        X_val_kept = np.array(X_val_kept)
+        y_val_kept_array = np.array(y_val_kept)
+        X_val_kept_array = np.array(X_val_kept)
 
-        y_val_pred = svm_model.predict(X_val_kept)
+        y_val_pred = svm_model.predict(X_val_kept_array)
 
-        val_kept_acc = accuracy_score(y_val_kept, y_val_pred)
+        val_kept_acc = accuracy_score(y_val_kept_array, y_val_pred)
         rejection_rate = sum(is_rejected) / len(y_val)
 
         if rejection_rate < 0.20:

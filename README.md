@@ -7,9 +7,9 @@ Classify materials (cardboard, glass, metal, paper, plastic, trash) from a live 
 This project implements a real-time material classification pipeline:
 
 - **Features**: HSV color histogram (14×12×12 = 2016 dims) + HOG (8×8 cells, 2×2 blocks, 9 orientations = 1764 dims) → 3780-dim feature vectors
-- **Models**: SVM (RBF kernel, C=10.0) with decision-function rejection + KNN (Manhattan distance, k=1) with distance-based rejection
-- **Deployment**: Real-time webcam application at ~100 FPS on CPU
-- **Dataset**: 6 classes, 5,690 images in `dataset/` (local only, not committed)
+- **Models**: SVM (RBF kernel, C=10.0) with decision-function rejection + KNN (Manhattan distance, validation-selected k) with distance-based rejection
+- **Deployment**: Webcam application; performance depends on the camera and hardware
+- **Dataset**: Six material classes in local `dataset/` folders (not committed; see `docs/DATASET.md`)
 
 ## Architecture
 
@@ -31,7 +31,7 @@ scripts/
 ├── train_svm.py                  # Reproducible SVM training
 └── train_knn.py                  # Reproducible KNN training
 benchmarks/
-├── benchmark.py                  # Deterministic performance benchmark
+├── benchmark.py                  # Production-pipeline benchmark on grouped holdout
 ├── results/v1_baseline.json      # Frozen v1 baseline metrics
 └── fixtures/v1_eval_manifest.csv # Fixed 600-image evaluation set
 tests/
@@ -76,7 +76,7 @@ python src/app/app.py
 
 ### Run Tests
 ```bash
-# Unit + integration parity tests
+# Unit tests; local-data parity test skips unless its ignored inputs are available
 python -m pytest tests/ -v
 
 # Or with unittest
@@ -85,8 +85,9 @@ python -m unittest discover -s tests -v
 
 ### Performance Benchmark
 ```bash
-# 600 held-out images (100/class), deterministic manifest
-python benchmarks/benchmark.py --profile --output benchmarks/results/candidate.json
+# Train a source-grouped candidate, then benchmark the production inference pipeline
+python scripts/train_svm.py --output-dir src/models/candidates/svm-run-1
+python benchmarks/benchmark.py --model-dir src/models/candidates/svm-run-1 --output benchmarks/results/svm-run-1.json
 ```
 
 ### Reproducible Training
@@ -100,22 +101,26 @@ python scripts/train_knn.py
 
 ## Benchmark Results
 
-| Metric | v1 Baseline | v2 Optimized | Change |
-|--------|------------:|-------------:|--------|
-| **Accuracy** | 64.83% | 64.83% | ↔ parity |
-| **Rejection Rate** | 20.00% | 20.00% | ↔ parity |
-| **FPS** | 96.14 | **104.23** | **+8.4%** |
-| **Mean Latency** | 10.40 ms | **9.59 ms** | **-7.8%** |
-| **p95 Latency** | 15.42 ms | **11.52 ms** | **-25.3%** |
+The historical 64.83% accuracy and v2 FPS comparison have been withdrawn:
+the frozen 600-image manifest contains only augmented copies of v1 training
+images, and its old benchmark measured a copied v1 implementation rather than
+the production v2 pipeline. They are not independent accuracy or speed results.
 
-*Historical same-machine runs on Windows 11, Python 3.14, 600 held-out images (excludes v1 training data). Image decoding excluded from timing; the currently supported runtime is Python 3.12.*
+The current benchmark trains a candidate with source-grouped train,
+validation, and test splits; test evaluation uses readable originals only and
+executes `SVMFrameClassifier`. Timing excludes image decoding and measures
+repeated in-memory frames. The local dataset is not included in this repository,
+so no replacement accuracy or FPS claim is published here. The local corpus
+also overlaps v1 training data, so its score must not be presented as an
+independent evaluation of the existing v1 model.
 
 ### Key v2 Improvements
 - **Modular inference**: Clean `SVMFrameClassifier` with typed `MaterialPrediction` results
 - **Fused normalization**: 3× per-frame L2 norms → single `√2` division
-- **Parity protection**: 600 frozen predictions guarded by integration test
-- **Deterministic benchmark**: Fixed manifest, frozen oracle, environment capture
-- **Reproducible training**: Fixed seeds, canonical `dataset/` source, cached features
+- **Honest score label**: the UI displays an SVM decision score, not a probability
+- **Regression protection**: Frozen v1 predictions remain available as a local parity check
+- **Source-aware evaluation**: Augmented variants stay with their source image
+- **Reproducible training**: Fixed seeds and original-only validation/test splits
 
 ## Dataset
 

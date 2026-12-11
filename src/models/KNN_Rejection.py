@@ -15,7 +15,7 @@ import joblib as jl
 from utils import get_full_training_test_data
 
 
-def main():
+def main() -> None:
     cache_dir = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", "..", "data", "cache")
     )
@@ -106,10 +106,10 @@ def main():
         knn_model.fit(X_train, y_train)
 
         val_distances, degenerates = knn_model.kneighbors(X_val)
-        val_mean_distances = []
+        val_mean_distance_values = []
         for dist in val_distances:
-            val_mean_distances.append(sum(dist) / k)
-        val_mean_distances = np.array(val_mean_distances)
+            val_mean_distance_values.append(sum(dist) / k)
+        val_mean_distances = np.array(val_mean_distance_values)
 
         thresholds = np.percentile(val_mean_distances, [50, 60, 70, 75, 80, 85, 90, 95])
         best_threshold = None
@@ -149,10 +149,10 @@ def main():
 
         test_distances, degenerates = knn_model.kneighbors(X_test)
 
-        test_mean_distances = []
+        test_mean_distance_values = []
         for dist in test_distances:
-            test_mean_distances.append(sum(dist) / k)
-        test_mean_distances = np.array(test_mean_distances)
+            test_mean_distance_values.append(sum(dist) / k)
+        test_mean_distances = np.array(test_mean_distance_values)
 
         test_is_kept = np.array([val <= best_threshold for val in test_mean_distances])
 

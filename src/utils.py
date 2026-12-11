@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 
 
-def read_random_image(directory):
+def read_random_image(directory: str) -> np.ndarray | None:
     images = [img for img in os.listdir(directory) if img.endswith(".jpg")]
     if not images:
         raise ValueError("No images found in the specified directory.")
@@ -15,7 +15,7 @@ def read_random_image(directory):
     return image
 
 
-def calculate_training_data_size(training_data_folder=None):
+def calculate_training_data_size(training_data_folder: str | None = None) -> int:
 
     parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "raw"))
     if (
@@ -79,7 +79,7 @@ def get_train_test_data_size() -> tuple[int, int]:
 
 # this clears cached features and previous saved models
 # so models do not use outdated data
-def clear_outdated_train_test_data():
+def clear_outdated_train_test_data() -> None:
     features_dir = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", "data", "features")
     )
@@ -109,7 +109,7 @@ def clear_outdated_train_test_data():
                 os.remove(file_path)
 
 
-def clear_aug():
+def clear_aug() -> None:
     aug_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "augmented"))
     if not os.path.isdir(aug_dir):
         return
@@ -156,5 +156,3 @@ if __name__ == "__main__":
             size = calculate_training_data_size(category)
             print(f"Category: {category}, Number of images: {size}")
     print("Max data folder size:", get_max_data_folder())
-    clear_outdated_train_test_data()
-    clear_aug()
